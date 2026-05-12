@@ -52,7 +52,8 @@ if [ "$PROJECT_ID_SET" = false ]; then
       RANDOM_SUFFIX=$(LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom | head -c "$MAX_SUFFIX_LEN")
       SUGGESTED_PROJECT_ID="${CODELAB_PROJECT_PREFIX}-${RANDOM_SUFFIX}"
 
-      read -p "Enter project ID or press Enter to use default: " -e -i "$SUGGESTED_PROJECT_ID" FINAL_PROJECT_ID
+      read -p "Enter project ID or press Enter to use default ($SUGGESTED_PROJECT_ID): " FINAL_PROJECT_ID
+      FINAL_PROJECT_ID="${FINAL_PROJECT_ID:-$SUGGESTED_PROJECT_ID}"
 
       if [[ -z "$FINAL_PROJECT_ID" ]]; then
           echo "Project ID cannot be empty. Please try again."
@@ -80,11 +81,21 @@ fi
 
 # --- Part 2: Install Dependencies and Run Billing Setup ---
 # This part runs for both existing and newly created projects.
-echo -e "\n--- Installing Python dependencies ---"
-pip install --upgrade --user google-cloud-billing || handle_error "Failed to install Python libraries."
+VENV_DIR="$(dirname "$0")/.venv"
+
+if [ ! -d "$VENV_DIR" ]; then
+  echo -e "\n--- Creating Python venv at $VENV_DIR ---"
+  python3 -m venv "$VENV_DIR" || handle_error "Failed to create Python virtualenv."
+fi
+
+VENV_PY="$VENV_DIR/bin/python3"
+
+echo -e "\n--- Installing Python dependencies (in venv) ---"
+"$VENV_PY" -m pip install --upgrade pip >/dev/null || handle_error "Failed to upgrade pip in venv."
+"$VENV_PY" -m pip install --upgrade google-cloud-billing || handle_error "Failed to install Python libraries."
 
 echo -e "\n--- Running the Billing Enablement Script ---"
-python3 billing-enablement.py || handle_error "The billing enablement script failed. See the output above for details."
+"$VENV_PY" billing-enablement.py || handle_error "The billing enablement script failed. See the output above for details."
 
 echo -e "\n--- Full Setup Complete ---"
 exit 0

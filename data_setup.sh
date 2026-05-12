@@ -60,8 +60,9 @@ echo ""
 
 # --- 3. Upload Source Scrolls and Intel ---
 # These files represent the initial raw data to be processed.
-REPORTS_DIR=~/agentverse-dataengineer/data/reports
-SCROLLS_DIR=~/agentverse-dataengineer/data/scrolls_chest
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPORTS_DIR="$SCRIPT_DIR/data/reports"
+SCROLLS_DIR="$SCRIPT_DIR/data/scrolls_chest"
 
 echo "--> Task 3: Uploading data files to GCS."
 if [ -d "$REPORTS_DIR" ]; then
